@@ -1,0 +1,681 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SentinelAI — Autonomous Cloud Observability &amp; Self-Healing</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="8d9b3fab8b22c196===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'obsidian': '#090C10',
+        'slate-card': '#131820',
+        'healthy': '#10B981',
+        'on-healthy': '#002113',
+        'healthy-container': '#062E22',
+        'on-healthy-container': '#34D399',
+        'degraded': '#F59E0B',
+        'on-degraded': '#2A1700',
+        'degraded-container': '#2D1E06',
+        'on-degraded-container': '#FBBF24',
+        'critical': '#EF4444',
+        'on-critical': '#1C1C1C',
+        'critical-container': '#320D11',
+        'on-critical-container': '#F87171',
+        'primary': '#2563EB',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#172554',
+        'on-primary-container': '#93C5FD',
+        'surface': '#090C10',
+        'surface-container-low': '#0D1117',
+        'surface-container': '#131820',
+        'surface-container-high': '#1C232E',
+        'on-surface': '#F1F5F9',
+        'on-surface-variant': '#94A3B8',
+        'outline': '#334155',
+        'outline-variant': '#1E293B',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '24px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Metrophobic"', 'sans-serif'],
+        'headline': ['"Geist"', 'sans-serif'],
+        'title': ['"Geist"', 'sans-serif'],
+        'body': ['"Geist"', 'sans-serif'],
+        'label': ['"Geist"', 'sans-serif'],
+        'mono': ['"Geist Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-lg': ['22px', { lineHeight: '28px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['16px', { lineHeight: '22px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '500' }],
+        'mono-metric': ['24px', { lineHeight: '30px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'panel-transition': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'panel-transition': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'panel-transition': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&amp;family=Geist:wght@400;500;600&amp;family=Metrophobic&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+  </style>
+</head>
+<body class="bg-obsidian text-on-surface font-body antialiased selection:bg-primary/30 selection:text-on-surface">
+  <div class="min-h-screen flex flex-col bg-obsidian">
+
+    <!-- Top Header & Target Connection Bar -->
+    <header class="sticky top-0 z-20 bg-obsidian border-b border-outline-variant">
+      <div class="max-w-[1440px] mx-auto px-gutter-xl py-gutter-md flex flex-wrap items-center justify-between gap-gutter-lg">
+
+        <!-- Brand Logo -->
+        <div class="flex items-center gap-gutter-md">
+          <div class="w-8 h-8 rounded bg-surface-container border border-outline-variant flex items-center justify-center shrink-0">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M12 2L4 5.5V11.5C4 16.8 7.4 21.6 12 23C16.6 21.6 20 16.8 20 11.5V5.5L12 2Z" class="stroke-primary" stroke-width="1.75" stroke-linejoin="round"></path>
+              <path d="M7.5 12H10L11.5 9L13.5 15L15 12H16.5" class="stroke-healthy" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"></path>
+            </svg>
+          </div>
+          <div class="flex items-baseline gap-gutter-sm">
+            <span data-design-text-token="headline-md" class="font-display text-headline-md text-on-surface tracking-tight">SentinelAI</span>
+            <span data-design-text-token="label-sm" class="font-mono text-label-sm text-on-surface-variant">v2.4.1</span>
+          </div>
+        </div>
+
+        <!-- Target Service URL Connection Bar -->
+        <form id="connection-form" class="flex flex-wrap items-center gap-gutter-sm flex-1 max-w-xl" onsubmit="return false;">
+          <label data-component-id="input-field-icon" data-component-type="input-field" data-component-variant="with-icon" class="flex items-center gap-gutter-sm bg-surface-container-low border border-outline rounded px-gutter-md py-1.5 flex-1 min-w-[240px] focus-within:border-primary transition-colors duration-state-change ease-state-change">
+            <span aria-hidden="true" class="material-symbols-outlined text-[16px] text-on-surface-variant">link</span>
+            <input id="target-url-input" type="url" value="http://localhost:8000" placeholder="http://localhost:8000" aria-label="Target Service URL" class="w-full bg-transparent border-0 p-0 text-on-surface font-mono text-mono-sm placeholder:text-on-surface-variant focus:ring-0 focus:outline-none">
+          </label>
+          <button id="connect-btn" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-lg py-1.5 rounded bg-primary text-on-primary border border-primary hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 transition-colors duration-state-change ease-state-change cursor-pointer">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Connect</span>
+          </button>
+          <div class="inline-flex items-center gap-gutter-xs px-gutter-sm py-1 rounded bg-surface-container border border-outline-variant">
+            <span id="connection-dot" data-component-id="badge-dot" data-component-type="badge" data-component-variant="dot" role="status" aria-label="Connected" class="inline-block w-2 h-2 rounded-full bg-healthy"></span>
+            <span id="connection-label" data-design-text-token="label-sm" class="font-mono text-label-sm text-on-healthy-container">Connected</span>
+          </div>
+        </form>
+
+        <!-- Security & Accuracy Status Pills -->
+        <div class="flex flex-wrap items-center gap-gutter-sm">
+          <span data-component-id="badge-success" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center gap-1.5 px-gutter-sm py-1 rounded-full bg-healthy-container text-on-healthy-container border border-healthy/30">
+            <span aria-hidden="true" class="material-symbols-outlined text-[14px]">shield_lock</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">PII Redaction Active</span>
+          </span>
+          <span data-component-id="badge-ai-rca" data-component-type="badge" data-component-variant="info" role="status" class="inline-flex items-center gap-1.5 px-gutter-sm py-1 rounded-full bg-primary-container text-on-primary-container border border-primary/30 tabular-nums">
+            <span aria-hidden="true" class="material-symbols-outlined text-[14px]">auto_awesome</span>
+            <span data-design-text-token="label-sm" class="font-mono text-label-sm">AI RCA Accuracy: 98%</span>
+          </span>
+        </div>
+
+      </div>
+    </header>
+
+    <!-- Main Dashboard Content -->
+    <main class="flex-1 max-w-[1440px] w-full mx-auto px-gutter-xl py-gutter-xl flex flex-col gap-gutter-xl">
+
+      <!-- Top Row: Live SDK Telemetry KPI Cards (5 Cards) -->
+      <section aria-label="Live SDK Telemetry KPIs">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-gutter-lg items-stretch">
+
+          <!-- KPI 1: Health Status -->
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-slate-card border border-outline-variant rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-md h-full">
+            <header class="flex items-center justify-between gap-gutter-sm">
+              <h2 data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Health Status</h2>
+              <span class="font-mono text-label-sm text-on-surface-variant">/health</span>
+            </header>
+            <div class="flex flex-col gap-gutter-xs">
+              <div class="flex items-center gap-gutter-sm">
+                <span id="health-pill" data-component-id="badge-error" data-component-type="badge" data-component-variant="error" role="status" class="inline-flex items-center gap-1.5 px-gutter-sm py-0.5 rounded-full bg-critical-container text-on-critical-container border border-critical/30">
+                  <span id="health-pill-dot" class="w-1.5 h-1.5 rounded-full bg-critical"></span>
+                  <span id="health-pill-text" data-design-text-token="label-sm" class="font-label text-label-sm uppercase tracking-wider">CRITICAL</span>
+                </span>
+              </div>
+              <p id="health-subtext" data-design-text-token="body-sm" class="font-mono text-mono-sm text-on-surface-variant mt-gutter-xs tabular-nums">HTTP 503 • probe 18ms</p>
+            </div>
+          </article>
+
+          <!-- KPI 2: p95 Latency -->
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-slate-card border border-outline-variant rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-md h-full">
+            <header class="flex items-center justify-between gap-gutter-sm">
+              <h2 data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">p95 Latency</h2>
+              <span aria-hidden="true" class="material-symbols-outlined text-[16px] text-on-surface-variant">speed</span>
+            </header>
+            <div class="flex flex-col gap-gutter-xs">
+              <p id="kpi-latency" data-design-text-token="mono-metric" class="font-mono text-mono-metric text-on-surface tabular-nums">418 ms</p>
+              <p id="kpi-latency-trend" data-design-text-token="body-sm" class="font-mono text-mono-sm text-on-critical-container flex items-center gap-1 tabular-nums">
+                <span aria-hidden="true" class="material-symbols-outlined text-[14px]">trending_up</span>
+                <span>+142% vs 5m baseline</span>
+              </p>
+            </div>
+          </article>
+
+          <!-- KPI 3: Error Rate (5xx) -->
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-slate-card border border-outline-variant rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-md h-full">
+            <header class="flex items-center justify-between gap-gutter-sm">
+              <h2 data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Error Rate (5xx)</h2>
+              <span aria-hidden="true" class="material-symbols-outlined text-[16px] text-on-surface-variant">error_outline</span>
+            </header>
+            <div class="flex flex-col gap-gutter-xs">
+              <p id="kpi-error-rate" data-design-text-token="mono-metric" class="font-mono text-mono-metric text-on-critical-container tabular-nums">4.82%</p>
+              <p id="kpi-error-counts" data-design-text-token="body-sm" class="font-mono text-mono-sm text-on-surface-variant tabular-nums">142 / 2,946 req</p>
+            </div>
+          </article>
+
+          <!-- KPI 4: System Resources -->
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-slate-card border border-outline-variant rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-md h-full">
+            <header class="flex items-center justify-between gap-gutter-sm">
+              <h2 data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">System Resources</h2>
+              <span aria-hidden="true" class="material-symbols-outlined text-[16px] text-on-surface-variant">memory</span>
+            </header>
+            <div class="flex flex-col gap-gutter-sm">
+              <div class="flex flex-col gap-gutter-xs">
+                <div class="flex items-center justify-between">
+                  <span data-design-text-token="label-sm" class="font-mono text-label-sm text-on-surface-variant">cpu_pct</span>
+                  <span id="kpi-cpu-pct" data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-critical-container tabular-nums">94.2%</span>
+                </div>
+                <div class="w-full h-1.5 rounded-full bg-surface-container-low overflow-hidden border border-outline-variant">
+                  <div id="kpi-cpu-bar" class="h-full bg-critical rounded-full" style="width: 94.2%"></div>
+                </div>
+              </div>
+              <div class="flex flex-col gap-gutter-xs">
+                <div class="flex items-center justify-between">
+                  <span data-design-text-token="label-sm" class="font-mono text-label-sm text-on-surface-variant">mem_pct</span>
+                  <span id="kpi-mem-pct" data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-degraded-container tabular-nums">78.6%</span>
+                </div>
+                <div class="w-full h-1.5 rounded-full bg-surface-container-low overflow-hidden border border-outline-variant">
+                  <div id="kpi-mem-bar" class="h-full bg-degraded rounded-full" style="width: 78.6%"></div>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- KPI 5: Top Process (psutil) -->
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-slate-card border border-outline-variant rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-md h-full">
+            <header class="flex items-center justify-between gap-gutter-sm">
+              <h2 data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Top Process (psutil)</h2>
+              <span aria-hidden="true" class="material-symbols-outlined text-[16px] text-on-surface-variant">terminal</span>
+            </header>
+            <div class="flex flex-col gap-gutter-xs">
+              <p id="kpi-top-proc" data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface tabular-nums">report-worker (PID 12389) • 98.4%</p>
+              <p data-design-text-token="body-sm" class="font-mono text-mono-sm text-on-surface-variant tabular-nums">RSS 1.84 GB • 14 threads</p>
+            </div>
+          </article>
+
+        </div>
+      </section>
+
+      <!-- Main Split: Left Column (60% / 7 cols) & Right Column (40% / 5 cols) -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
+
+        <!-- Main Left Column (60% width): Telemetry Time-Series & Lifecycle Timeline -->
+        <div class="lg:col-span-7 flex flex-col gap-gutter-xl">
+
+          <!-- Real-Time Dual-Line Chart Card -->
+          <section data-component-id="card-panel-chart" data-component-type="card" data-component-variant="panel" class="bg-slate-card border border-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-lg">
+            <header class="flex flex-wrap items-center justify-between gap-gutter-md">
+              <div class="flex flex-col gap-gutter-xs">
+                <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Telemetry Time-Series (5s Windows)</h2>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Correlated p95 Latency (ms) &amp; CPU Usage (%) against anomaly threshold</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-gutter-md">
+                <div class="flex items-center gap-1.5">
+                  <span class="w-2.5 h-0.5 bg-primary inline-block"></span>
+                  <span data-design-text-token="label-sm" class="font-mono text-label-sm text-on-surface-variant">p95 Latency (ms)</span>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <span class="w-2.5 h-0.5 bg-degraded inline-block"></span>
+                  <span data-design-text-token="label-sm" class="font-mono text-label-sm text-on-surface-variant">CPU Usage (%)</span>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <span class="w-3 border-t border-dashed border-critical inline-block"></span>
+                  <span data-design-text-token="label-sm" class="font-mono text-label-sm text-on-critical-container">Anomaly Threshold</span>
+                </div>
+              </div>
+            </header>
+
+            <!-- Dual-Line SVG Chart -->
+            <div class="bg-surface-container-low border border-outline-variant rounded p-gutter-md">
+              <svg viewBox="0 0 720 260" class="w-full h-auto block" role="img" aria-label="Dual-line chart showing p95 Latency and CPU Usage over 5-second windows with anomaly threshold">
+                <!-- Horizontal Gridlines -->
+                <line x1="48" y1="30" x2="672" y2="30" class="stroke-outline-variant" stroke-width="1"></line>
+                <line x1="48" y1="80" x2="672" y2="80" class="stroke-outline-variant" stroke-width="1"></line>
+                <line x1="48" y1="130" x2="672" y2="130" class="stroke-outline-variant" stroke-width="1"></line>
+                <line x1="48" y1="180" x2="672" y2="180" class="stroke-outline-variant" stroke-width="1"></line>
+                <line x1="48" y1="225" x2="672" y2="225" class="stroke-outline-variant" stroke-width="1"></line>
+
+                <!-- Left Y-Axis Labels (Latency ms) -->
+                <text x="40" y="34" text-anchor="end" class="fill-on-surface-variant font-mono text-[11px]">500ms</text>
+                <text x="40" y="84" text-anchor="end" class="fill-on-surface-variant font-mono text-[11px]">375ms</text>
+                <text x="40" y="134" text-anchor="end" class="fill-on-surface-variant font-mono text-[11px]">250ms</text>
+                <text x="40" y="184" text-anchor="end" class="fill-on-surface-variant font-mono text-[11px]">125ms</text>
+                <text x="40" y="229" text-anchor="end" class="fill-on-surface-variant font-mono text-[11px]">0ms</text>
+
+                <!-- Right Y-Axis Labels (CPU %) -->
+                <text x="680" y="34" text-anchor="start" class="fill-on-surface-variant font-mono text-[11px]">100%</text>
+                <text x="680" y="84" text-anchor="start" class="fill-on-surface-variant font-mono text-[11px]">75%</text>
+                <text x="680" y="134" text-anchor="start" class="fill-on-surface-variant font-mono text-[11px]">50%</text>
+                <text x="680" y="184" text-anchor="start" class="fill-on-surface-variant font-mono text-[11px]">25%</text>
+                <text x="680" y="229" text-anchor="start" class="fill-on-surface-variant font-mono text-[11px]">0%</text>
+
+                <!-- Dotted Red Anomaly Threshold Line (300ms / 80% CPU) -->
+                <line x1="48" y1="95" x2="672" y2="95" class="stroke-critical" stroke-width="1.5" stroke-dasharray="5 4"></line>
+                <rect x="528" y="76" width="140" height="16" rx="3" class="fill-critical-container"></rect>
+                <text x="598" y="87" text-anchor="middle" class="fill-on-critical-container font-mono text-[10px]">THRESHOLD: 300ms / 85%</text>
+
+                <!-- Anomaly Spike Shaded Zone -->
+                <rect x="430" y="30" width="242" height="195" class="fill-critical/5"></rect>
+
+                <!-- CPU Usage (%) Line (Amber) -->
+                <polyline id="chart-cpu-line" fill="none" class="stroke-degraded" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="48,162 105,158 162,160 219,154 276,148 333,142 390,126 447,82 504,54 561,44 618,41 672,40"></polyline>
+
+                <!-- p95 Latency (ms) Line (Primary Blue) -->
+                <polyline id="chart-latency-line" fill="none" class="stroke-primary" stroke-width="2.25" stroke-linejoin="round" stroke-linecap="round" points="48,188 105,186 162,184 219,180 276,176 333,172 390,150 447,96 504,68 561,56 618,58 672,62"></polyline>
+
+                <!-- Latest Data Point Markers -->
+                <circle cx="447" cy="96" r="4" class="fill-critical stroke-obsidian" stroke-width="1.5"></circle>
+                <circle cx="672" cy="62" r="4" class="fill-primary stroke-obsidian" stroke-width="1.5"></circle>
+                <circle cx="672" cy="40" r="4" class="fill-degraded stroke-obsidian" stroke-width="1.5"></circle>
+
+                <!-- X-Axis Timestamps (5s windows) -->
+                <text x="48" y="248" text-anchor="start" class="fill-on-surface-variant font-mono text-[11px]">04:52:40</text>
+                <text x="172" y="248" text-anchor="middle" class="fill-on-surface-variant font-mono text-[11px]">04:52:50</text>
+                <text x="296" y="248" text-anchor="middle" class="fill-on-surface-variant font-mono text-[11px]">04:53:00</text>
+                <text x="420" y="248" text-anchor="middle" class="fill-on-surface-variant font-mono text-[11px]">04:53:10</text>
+                <text x="544" y="248" text-anchor="middle" class="fill-on-surface-variant font-mono text-[11px]">04:53:25</text>
+                <text x="672" y="248" text-anchor="end" class="fill-on-surface-variant font-mono text-[11px]">04:53:35</text>
+              </svg>
+            </div>
+          </section>
+
+          <!-- Autonomous Incident Lifecycle Timeline -->
+          <section data-component-id="card-panel-timeline" data-component-type="card" data-component-variant="panel" class="bg-slate-card border border-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-lg">
+            <header class="flex items-center justify-between gap-gutter-md">
+              <div class="flex flex-col gap-gutter-xs">
+                <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Autonomous Incident Lifecycle Timeline</h2>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">End-to-end automated detection, redaction, safeguard gating, and verification</p>
+              </div>
+              <span data-design-text-token="label-sm" class="font-mono text-label-sm px-gutter-sm py-0.5 rounded bg-surface-container-low border border-outline-variant text-on-surface-variant">INC-4092</span>
+            </header>
+
+            <ol class="flex flex-col gap-gutter-md">
+              <!-- Stage 1 -->
+              <li class="flex items-start gap-gutter-md">
+                <div class="w-6 h-6 rounded-full bg-healthy-container border border-healthy/40 flex items-center justify-center shrink-0 mt-0.5">
+                  <span aria-hidden="true" class="material-symbols-outlined text-[14px] text-on-healthy-container">check</span>
+                </div>
+                <div class="flex-1 flex flex-wrap items-baseline justify-between gap-gutter-sm pb-gutter-md border-b border-outline-variant">
+                  <div class="flex flex-col gap-0.5">
+                    <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">1. Anomaly Detected</span>
+                    <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">p95 latency crossed 300ms threshold; report-worker CPU pinned at 98.4%</span>
+                  </div>
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant tabular-nums">04:52:55 UTC</span>
+                </div>
+              </li>
+
+              <!-- Stage 2 -->
+              <li class="flex items-start gap-gutter-md">
+                <div class="w-6 h-6 rounded-full bg-healthy-container border border-healthy/40 flex items-center justify-center shrink-0 mt-0.5">
+                  <span aria-hidden="true" class="material-symbols-outlined text-[14px] text-on-healthy-container">check</span>
+                </div>
+                <div class="flex-1 flex flex-wrap items-baseline justify-between gap-gutter-sm pb-gutter-md border-b border-outline-variant">
+                  <div class="flex flex-col gap-0.5">
+                    <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">2. Logs Redacted &amp; Gemini RCA</span>
+                    <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">14 grouped alerts correlated; 3 PII tokens scrubbed before Gemini analysis</span>
+                  </div>
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant tabular-nums">04:53:02 UTC</span>
+                </div>
+              </li>
+
+              <!-- Stage 3 -->
+              <li class="flex items-start gap-gutter-md">
+                <div id="stage-3-icon" class="w-6 h-6 rounded-full bg-degraded-container border border-degraded/40 flex items-center justify-center shrink-0 mt-0.5">
+                  <span id="stage-3-glyph" aria-hidden="true" class="material-symbols-outlined text-[14px] text-on-degraded-container">hourglass_top</span>
+                </div>
+                <div class="flex-1 flex flex-wrap items-baseline justify-between gap-gutter-sm pb-gutter-md border-b border-outline-variant">
+                  <div class="flex flex-col gap-0.5">
+                    <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">3. Human Safeguard Approved</span>
+                    <span id="stage-3-desc" data-design-text-token="body-sm" class="font-body text-body-sm text-on-degraded-container">Awaiting operator sign-off for restart_worker on PID 12389</span>
+                  </div>
+                  <span id="stage-3-time" data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-degraded-container tabular-nums">Pending</span>
+                </div>
+              </li>
+
+              <!-- Stage 4 -->
+              <li class="flex items-start gap-gutter-md">
+                <div id="stage-4-icon" class="w-6 h-6 rounded-full bg-surface-container-high border border-outline-variant flex items-center justify-center shrink-0 mt-0.5">
+                  <span id="stage-4-glyph" aria-hidden="true" class="material-symbols-outlined text-[14px] text-on-surface-variant">radio_button_unchecked</span>
+                </div>
+                <div class="flex-1 flex flex-wrap items-baseline justify-between gap-gutter-sm pb-gutter-md border-b border-outline-variant">
+                  <div class="flex flex-col gap-0.5">
+                    <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface-variant" id="stage-4-title">4. Action Dispatched</span>
+                    <span id="stage-4-desc" data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Queued: SIGTERM graceful drain followed by worker pool respawn</span>
+                  </div>
+                  <span id="stage-4-time" data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant tabular-nums">—</span>
+                </div>
+              </li>
+
+              <!-- Stage 5 -->
+              <li class="flex items-start gap-gutter-md">
+                <div id="stage-5-icon" class="w-6 h-6 rounded-full bg-surface-container-high border border-outline-variant flex items-center justify-center shrink-0 mt-0.5">
+                  <span id="stage-5-glyph" aria-hidden="true" class="material-symbols-outlined text-[14px] text-on-surface-variant">radio_button_unchecked</span>
+                </div>
+                <div class="flex-1 flex flex-wrap items-baseline justify-between gap-gutter-sm">
+                  <div class="flex flex-col gap-0.5">
+                    <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface-variant" id="stage-5-title">5. Post-Recovery Verified</span>
+                    <span id="stage-5-desc" data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Queued: /health 200 OK &amp; p95 latency &lt; 150ms across 3 consecutive windows</span>
+                  </div>
+                  <span id="stage-5-time" data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-variant tabular-nums">—</span>
+                </div>
+              </li>
+            </ol>
+          </section>
+
+        </div>
+
+        <!-- Main Right Column (40% width): Active Incident & AI Root Cause Panel -->
+        <aside class="lg:col-span-5 flex flex-col gap-gutter-xl">
+
+          <!-- Active Incident Card -->
+          <section data-component-id="card-panel-incident" data-component-type="card" data-component-variant="panel" class="bg-slate-card border border-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-lg">
+            <header class="flex flex-wrap items-center justify-between gap-gutter-sm pb-gutter-md border-b border-outline-variant">
+              <div class="flex items-center gap-gutter-sm">
+                <span id="incident-severity-badge" data-component-id="badge-error" data-component-type="badge" data-component-variant="error" role="status" class="inline-flex items-center gap-1.5 px-gutter-sm py-0.5 rounded-full bg-critical-container text-on-critical-container border border-critical/30">
+                  <span class="w-1.5 h-1.5 rounded-full bg-critical"></span>
+                  <span id="incident-severity-text" data-design-text-token="label-sm" class="font-label text-label-sm uppercase tracking-wider">CRITICAL</span>
+                </span>
+                <span data-component-id="badge-numeric" data-component-type="badge" data-component-variant="numeric" role="status" class="inline-flex items-center px-gutter-sm py-0.5 rounded-full bg-surface-container-high text-on-surface border border-outline-variant tabular-nums">
+                  <span data-design-text-token="label-sm" class="font-mono text-label-sm">14 grouped alerts</span>
+                </span>
+              </div>
+              <div class="flex items-center gap-gutter-xs bg-surface-container-low border border-outline-variant rounded px-gutter-sm py-1">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">MTTR</span>
+                <span id="mttr-timer" data-design-text-token="mono-md" class="font-mono text-mono-md text-on-surface tabular-nums">00:43</span>
+              </div>
+            </header>
+
+            <!-- AI Root Cause Analysis (Gemini) -->
+            <div class="flex flex-col gap-gutter-md">
+              <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+                <div class="flex items-center gap-gutter-xs">
+                  <span aria-hidden="true" class="material-symbols-outlined text-[18px] text-on-primary-container">psychology</span>
+                  <h2 data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">AI Root Cause Analysis (Gemini)</h2>
+                </div>
+
+                <!-- Raw vs. Redacted Logs Toggle Switch -->
+                <label data-component-id="toggle-label" data-component-type="toggle" data-component-variant="with-label" class="inline-flex items-center gap-gutter-sm cursor-pointer">
+                  <span id="log-mode-label" data-design-text-token="label-sm" class="font-mono text-label-sm text-on-healthy-container">Redacted Logs</span>
+                  <button id="log-toggle-btn" type="button" role="switch" aria-checked="true" aria-label="Toggle Raw vs. Redacted Logs" class="relative inline-flex items-center h-5 w-9 shrink-0 cursor-pointer rounded-full border border-primary bg-primary transition-colors duration-state-change ease-state-change">
+                    <span id="log-toggle-thumb" class="pointer-events-none inline-block h-4 w-4 translate-x-4 rounded-full bg-on-primary transition-transform duration-state-change ease-state-change"></span>
+                  </button>
+                </label>
+              </div>
+
+              <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface leading-relaxed text-pretty">
+                Unbounded PDF export job in <code class="font-mono text-mono-sm text-on-surface bg-surface-container-low px-1 py-0.5 rounded-sm border border-outline-variant">report-worker</code> (PID 12389) triggered a synchronous serialization loop, exhausting the event-loop thread pool and causing upstream 503 timeouts across <code class="font-mono text-mono-sm text-on-surface bg-surface-container-low px-1 py-0.5 rounded-sm border border-outline-variant">/api/v1/reports</code>.
+              </p>
+
+              <!-- Key Log Lines Well -->
+              <div class="bg-surface-container-low border border-outline-variant rounded p-gutter-md flex flex-col gap-gutter-xs overflow-x-auto">
+                <div class="flex items-center justify-between pb-gutter-xs border-b border-outline-variant mb-gutter-xs">
+                  <span data-design-text-token="label-sm" class="font-mono text-label-sm text-on-surface-variant">Key Log Evidence</span>
+                  <span id="pii-badge" data-design-text-token="label-sm" class="font-mono text-label-sm text-on-healthy-container">PII Scrubbed</span>
+                </div>
+                <pre id="log-lines-box" class="font-mono text-mono-sm text-on-surface-variant leading-relaxed whitespace-pre-wrap"><span class="text-on-critical-container">04:52:54.812 ERR</span> worker=report-worker pid=12389 msg=&#34;Event loop blocked 4120ms&#34; client=<span class="text-on-healthy-container">[REDACTED_IP]</span>
+<span class="text-on-critical-container">04:52:55.104 ERR</span> auth_ctx=<span class="text-on-healthy-container">[REDACTED_TOKEN]</span> user=<span class="text-on-healthy-container">[REDACTED_EMAIL]</span> status=503
+<span class="text-on-degraded-container">04:52:55.419 WRN</span> psutil.cpu_percent=98.4% rss_mb=1884 threshold_exceeded=true</pre>
+              </div>
+            </div>
+
+            <!-- Human-in-the-Loop Safeguard Gate -->
+            <div data-component-id="card-action" data-component-type="card" data-component-variant="action" class="bg-surface-container-low border border-outline rounded-md p-gutter-md flex flex-col gap-gutter-md">
+              <header class="flex flex-wrap items-center justify-between gap-gutter-sm">
+                <div class="flex items-center gap-gutter-xs">
+                  <span aria-hidden="true" class="material-symbols-outlined text-[16px] text-on-degraded-container">gavel</span>
+                  <h3 data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">Human-in-the-Loop Safeguard Gate</h3>
+                </div>
+                <span id="safeguard-status-pill" data-design-text-token="label-sm" class="font-label text-label-sm px-gutter-sm py-0.5 rounded-full bg-degraded-container text-on-degraded-container border border-degraded/30">Approval Required</span>
+              </header>
+
+              <div class="flex items-center justify-between gap-gutter-sm bg-slate-card border border-outline-variant rounded px-gutter-md py-gutter-sm">
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Recommended Action</span>
+                <code data-design-text-token="mono-md" class="font-mono text-mono-md text-on-primary-container">restart_worker</code>
+              </div>
+
+              <footer class="flex flex-wrap items-center gap-gutter-sm">
+                <button id="approve-action-btn" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="flex-1 inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded bg-primary text-on-primary border border-primary hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 transition-colors duration-state-change ease-state-change cursor-pointer">
+                  <span aria-hidden="true" class="material-symbols-outlined text-[16px]">verified_user</span>
+                  <span data-design-text-token="label-lg" class="font-label text-label-lg">Approve &amp; Execute Action</span>
+                </button>
+                <button id="reject-action-btn" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded bg-surface-container-high text-on-surface border border-outline hover:border-on-surface-variant focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-outline transition-colors duration-state-change ease-state-change cursor-pointer">
+                  <span data-design-text-token="label-lg" class="font-label text-label-lg">Reject / Escalate</span>
+                </button>
+              </footer>
+
+              <!-- Post-Recovery Verification Status Box -->
+              <div id="verification-box" class="bg-slate-card border border-outline-variant rounded p-gutter-md flex items-start gap-gutter-sm">
+                <span id="verification-icon" aria-hidden="true" class="material-symbols-outlined text-[18px] text-on-surface-variant mt-0.5">radar</span>
+                <div class="flex flex-col gap-0.5">
+                  <span id="verification-title" data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Post-Recovery Verification: Armed</span>
+                  <span id="verification-desc" data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Will probe <code class="font-mono text-mono-sm">/health</code> and verify p95 latency &lt; 150ms for 15s after dispatch.</span>
+                </div>
+              </div>
+            </div>
+
+          </section>
+
+        </aside>
+
+      </div>
+
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      // Live MTTR timer
+      let secondsElapsed = 43;
+      let timerRunning = true;
+      const mttrEl = document.getElementById('mttr-timer');
+
+      function formatTime(totalSec) {
+        const mins = String(Math.floor(totalSec / 60)).padStart(2, '0');
+        const secs = String(totalSec % 60).padStart(2, '0');
+        return mins + ':' + secs;
+      }
+
+      setInterval(function () {
+        if (!timerRunning) return;
+        secondsElapsed += 1;
+        if (mttrEl) mttrEl.textContent = formatTime(secondsElapsed);
+      }, 1000);
+
+      // Connection toggle
+      const connectBtn = document.getElementById('connect-btn');
+      const connDot = document.getElementById('connection-dot');
+      const connLabel = document.getElementById('connection-label');
+      let isConnected = true;
+
+      if (connectBtn) {
+        connectBtn.addEventListener('click', function () {
+          isConnected = !isConnected;
+          if (isConnected) {
+            connDot.className = 'inline-block w-2 h-2 rounded-full bg-healthy';
+            connLabel.className = 'font-mono text-label-sm text-on-healthy-container';
+            connLabel.textContent = 'Connected';
+            connectBtn.querySelector('span').textContent = 'Connect';
+          } else {
+            connDot.className = 'inline-block w-2 h-2 rounded-full bg-critical';
+            connLabel.className = 'font-mono text-label-sm text-on-critical-container';
+            connLabel.textContent = 'Disconnected';
+            connectBtn.querySelector('span').textContent = 'Reconnect';
+          }
+        });
+      }
+
+      // Raw vs. Redacted Logs toggle
+      const logToggleBtn = document.getElementById('log-toggle-btn');
+      const logToggleThumb = document.getElementById('log-toggle-thumb');
+      const logModeLabel = document.getElementById('log-mode-label');
+      const piiBadge = document.getElementById('pii-badge');
+      const logLinesBox = document.getElementById('log-lines-box');
+      let isRedacted = true;
+
+      const redactedLogsHtml =
+        '<span class="text-on-critical-container">04:52:54.812 ERR</span> worker=report-worker pid=12389 msg="Event loop blocked 4120ms" client=<span class="text-on-healthy-container">[REDACTED_IP]</span>\n' +
+        '<span class="text-on-critical-container">04:52:55.104 ERR</span> auth_ctx=<span class="text-on-healthy-container">[REDACTED_TOKEN]</span> user=<span class="text-on-healthy-container">[REDACTED_EMAIL]</span> status=503\n' +
+        '<span class="text-on-degraded-container">04:52:55.419 WRN</span> psutil.cpu_percent=98.4% rss_mb=1884 threshold_exceeded=true';
+
+      const rawLogsHtml =
+        '<span class="text-on-critical-container">04:52:54.812 ERR</span> worker=report-worker pid=12389 msg="Event loop blocked 4120ms" client=<span class="text-on-degraded-container">10.24.18.92</span>\n' +
+        '<span class="text-on-critical-container">04:52:55.104 ERR</span> auth_ctx=<span class="text-on-degraded-container">sk_live_98a7f1c2</span> user=<span class="text-on-degraded-container">ops-billing@acme.io</span> status=503\n' +
+        '<span class="text-on-degraded-container">04:52:55.419 WRN</span> psutil.cpu_percent=98.4% rss_mb=1884 threshold_exceeded=true';
+
+      if (logToggleBtn) {
+        logToggleBtn.addEventListener('click', function () {
+          isRedacted = !isRedacted;
+          logToggleBtn.setAttribute('aria-checked', String(isRedacted));
+          if (isRedacted) {
+            logToggleBtn.classList.remove('bg-surface-container-high', 'border-outline');
+            logToggleBtn.classList.add('bg-primary', 'border-primary');
+            logToggleThumb.classList.remove('translate-x-0.5');
+            logToggleThumb.classList.add('translate-x-4');
+            logModeLabel.textContent = 'Redacted Logs';
+            logModeLabel.className = 'font-mono text-label-sm text-on-healthy-container';
+            piiBadge.textContent = 'PII Scrubbed';
+            piiBadge.className = 'font-mono text-label-sm text-on-healthy-container';
+            logLinesBox.innerHTML = redactedLogsHtml;
+          } else {
+            logToggleBtn.classList.remove('bg-primary', 'border-primary');
+            logToggleBtn.classList.add('bg-surface-container-high', 'border-outline');
+            logToggleThumb.classList.remove('translate-x-4');
+            logToggleThumb.classList.add('translate-x-0.5');
+            logModeLabel.textContent = 'Raw Logs';
+            logModeLabel.className = 'font-mono text-label-sm text-on-degraded-container';
+            piiBadge.textContent = 'Unredacted View';
+            piiBadge.className = 'font-mono text-label-sm text-on-degraded-container';
+            logLinesBox.innerHTML = rawLogsHtml;
+          }
+        });
+      }
+
+      // Approve & Execute Action simulation
+      const approveBtn = document.getElementById('approve-action-btn');
+      const rejectBtn = document.getElementById('reject-action-btn');
+
+      if (approveBtn) {
+        approveBtn.addEventListener('click', function () {
+          timerRunning = false;
+          approveBtn.disabled = true;
+          approveBtn.className = 'flex-1 inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded bg-surface-container-high text-on-surface-variant border border-outline-variant opacity-60 cursor-not-allowed';
+          approveBtn.querySelector('span:last-child').textContent = 'Action Dispatched';
+          if (rejectBtn) rejectBtn.disabled = true;
+
+          document.getElementById('safeguard-status-pill').textContent = 'Executed';
+          document.getElementById('safeguard-status-pill').className = 'font-label text-label-sm px-gutter-sm py-0.5 rounded-full bg-healthy-container text-on-healthy-container border border-healthy/30';
+
+          // Update timeline stages 3, 4, 5
+          document.getElementById('stage-3-icon').className = 'w-6 h-6 rounded-full bg-healthy-container border border-healthy/40 flex items-center justify-center shrink-0 mt-0.5';
+          document.getElementById('stage-3-glyph').textContent = 'check';
+          document.getElementById('stage-3-glyph').className = 'material-symbols-outlined text-[14px] text-on-healthy-container';
+          document.getElementById('stage-3-desc').textContent = 'Operator approved restart_worker for PID 12389';
+          document.getElementById('stage-3-desc').className = 'font-body text-body-sm text-on-surface-variant';
+          document.getElementById('stage-3-time').textContent = '04:53:38 UTC';
+          document.getElementById('stage-3-time').className = 'font-mono text-mono-sm text-on-surface-variant tabular-nums';
+
+          document.getElementById('stage-4-icon').className = 'w-6 h-6 rounded-full bg-healthy-container border border-healthy/40 flex items-center justify-center shrink-0 mt-0.5';
+          document.getElementById('stage-4-glyph').textContent = 'check';
+          document.getElementById('stage-4-glyph').className = 'material-symbols-outlined text-[14px] text-on-healthy-container';
+          document.getElementById('stage-4-title').className = 'font-title text-title-sm text-on-surface';
+          document.getElementById('stage-4-desc').textContent = 'Worker pool restarted cleanly (new PID 12904)';
+          document.getElementById('stage-4-time').textContent = '04:53:40 UTC';
+
+          document.getElementById('stage-5-icon').className = 'w-6 h-6 rounded-full bg-healthy-container border border-healthy/40 flex items-center justify-center shrink-0 mt-0.5';
+          document.getElementById('stage-5-glyph').textContent = 'check';
+          document.getElementById('stage-5-glyph').className = 'material-symbols-outlined text-[14px] text-on-healthy-container';
+          document.getElementById('stage-5-title').className = 'font-title text-title-sm text-on-surface';
+          document.getElementById('stage-5-desc').textContent = '/health 200 OK • p95 latency stabilized at 42ms';
+          document.getElementById('stage-5-time').textContent = '04:53:44 UTC';
+
+          // Update KPIs & verification box
+          document.getElementById('health-pill').className = 'inline-flex items-center gap-1.5 px-gutter-sm py-0.5 rounded-full bg-healthy-container text-on-healthy-container border border-healthy/30';
+          document.getElementById('health-pill-dot').className = 'w-1.5 h-1.5 rounded-full bg-healthy';
+          document.getElementById('health-pill-text').textContent = 'HEALTHY';
+          document.getElementById('health-subtext').textContent = 'HTTP 200 • probe 11ms';
+          document.getElementById('kpi-latency').textContent = '42 ms';
+          document.getElementById('kpi-latency-trend').className = 'font-mono text-mono-sm text-on-healthy-container flex items-center gap-1 tabular-nums';
+          document.getElementById('kpi-latency-trend').innerHTML = '<span aria-hidden="true" class="material-symbols-outlined text-[14px]">trending_down</span><span>-89.9% recovered</span>';
+          document.getElementById('kpi-error-rate').textContent = '0.00%';
+          document.getElementById('kpi-error-rate').className = 'font-mono text-mono-metric text-on-healthy-container tabular-nums';
+          document.getElementById('kpi-cpu-pct').textContent = '24.8%';
+          document.getElementById('kpi-cpu-pct').className = 'font-mono text-mono-sm text-on-healthy-container tabular-nums';
+          document.getElementById('kpi-cpu-bar').style.width = '24.8%';
+          document.getElementById('kpi-cpu-bar').className = 'h-full bg-healthy rounded-full';
+          document.getElementById('kpi-top-proc').textContent = 'report-worker (PID 12904) • 18.2%';
+
+          document.getElementById('incident-severity-badge').className = 'inline-flex items-center gap-1.5 px-gutter-sm py-0.5 rounded-full bg-healthy-container text-on-healthy-container border border-healthy/30';
+          document.getElementById('incident-severity-badge').querySelector('span:first-child').className = 'w-1.5 h-1.5 rounded-full bg-healthy';
+          document.getElementById('incident-severity-text').textContent = 'RESOLVED';
+
+          document.getElementById('verification-box').className = 'bg-healthy-container/40 border border-healthy/40 rounded p-gutter-md flex items-start gap-gutter-sm';
+          document.getElementById('verification-icon').textContent = 'task_alt';
+          document.getElementById('verification-icon').className = 'material-symbols-outlined text-[18px] text-on-healthy-container mt-0.5';
+          document.getElementById('verification-title').textContent = 'Post-Recovery Verification: Passed';
+          document.getElementById('verification-title').className = 'font-label text-label-md text-on-healthy-container';
+          document.getElementById('verification-desc').textContent = '/health returned 200 OK across 3 consecutive 5s windows; p95 latency at 42ms.';
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>

@@ -1,0 +1,6 @@
+{
+  "name": "SentinelAI",
+  "description": "Autonomous Cloud Observability & Self-Healing Operations Dashboard",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

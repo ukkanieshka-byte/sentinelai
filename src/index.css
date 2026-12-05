@@ -1,0 +1,149 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  /* Core Surfaces & Neutrals */
+  --color-obsidian: #090C10;
+  --color-slate-card: #131820;
+  --color-surface: #090C10;
+  --color-surface-container-low: #0D1117;
+  --color-surface-container: #131820;
+  --color-surface-container-high: #1C232E;
+  --color-on-surface: #F1F5F9;
+  --color-on-surface-variant: #94A3B8;
+  --color-outline: #334155;
+  --color-outline-variant: #1E293B;
+
+  /* Semantic Status Colors */
+  --color-healthy: #10B981;
+  --color-on-healthy: #002113;
+  --color-healthy-container: #062E22;
+  --color-on-healthy-container: #34D399;
+
+  --color-degraded: #F59E0B;
+  --color-on-degraded: #2A1700;
+  --color-degraded-container: #2D1E06;
+  --color-on-degraded-container: #FBBF24;
+
+  --color-critical: #EF4444;
+  --color-on-critical: #1C1C1C;
+  --color-critical-container: #320D11;
+  --color-on-critical-container: #F87171;
+
+  --color-primary: #2563EB;
+  --color-on-primary: #FFFFFF;
+  --color-primary-container: #172554;
+  --color-on-primary-container: #93C5FD;
+
+  /* Spacing / Gutters */
+  --spacing-gutter-xs: 4px;
+  --spacing-gutter-sm: 8px;
+  --spacing-gutter-md: 12px;
+  --spacing-gutter-lg: 16px;
+  --spacing-gutter-xl: 24px;
+  --spacing-section: 24px;
+  --spacing-page-margin: 24px;
+
+  /* Radii */
+  --radius-sm: 4px;
+  --radius-DEFAULT: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+
+  /* Typography */
+  --font-display: "Metrophobic", sans-serif;
+  --font-headline: "Geist", sans-serif;
+  --font-title: "Geist", sans-serif;
+  --font-body: "Geist", sans-serif;
+  --font-label: "Geist", sans-serif;
+  --font-mono: "Geist Mono", monospace;
+
+  /* Transitions */
+  --transition-duration-state-change: 100ms;
+  --transition-duration-panel-transition: 150ms;
+  --ease-state-change: ease-out;
+  --ease-panel-transition: cubic-bezier(0.2, 0, 0, 1);
+}
+
+@layer utilities {
+  .text-display-lg {
+    font-size: 36px;
+    line-height: 42px;
+    letter-spacing: -0.5px;
+    font-weight: 600;
+  }
+  .text-headline-lg {
+    font-size: 22px;
+    line-height: 28px;
+    letter-spacing: -0.25px;
+    font-weight: 600;
+  }
+  .text-headline-md {
+    font-size: 16px;
+    line-height: 22px;
+    letter-spacing: -0.15px;
+    font-weight: 600;
+  }
+  .text-title-sm {
+    font-size: 14px;
+    line-height: 20px;
+    letter-spacing: 0px;
+    font-weight: 600;
+  }
+  .text-body-md {
+    font-size: 13px;
+    line-height: 20px;
+    letter-spacing: 0px;
+    font-weight: 400;
+  }
+  .text-body-sm {
+    font-size: 12px;
+    line-height: 18px;
+    letter-spacing: 0px;
+    font-weight: 400;
+  }
+  .text-label-lg {
+    font-size: 13px;
+    line-height: 18px;
+    letter-spacing: 0px;
+    font-weight: 500;
+  }
+  .text-label-md {
+    font-size: 12px;
+    line-height: 16px;
+    letter-spacing: 0.2px;
+    font-weight: 500;
+  }
+  .text-label-sm {
+    font-size: 11px;
+    line-height: 14px;
+    letter-spacing: 0.3px;
+    font-weight: 500;
+  }
+  .text-mono-metric {
+    font-size: 24px;
+    line-height: 30px;
+    letter-spacing: -0.5px;
+    font-weight: 600;
+  }
+  .text-mono-md {
+    font-size: 13px;
+    line-height: 18px;
+    letter-spacing: 0px;
+    font-weight: 500;
+  }
+  .text-mono-sm {
+    font-size: 12px;
+    line-height: 18px;
+    letter-spacing: 0px;
+    font-weight: 400;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
